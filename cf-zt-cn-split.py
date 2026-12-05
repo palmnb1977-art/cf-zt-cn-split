@@ -37,6 +37,17 @@ IP_URL = "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cid
 # metowolf/iplist (~1700 条):
 #   https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt
 
+# ===== 固定注入的局域网网段，每次同步都会包含，防止被脚本整体覆盖 =====
+# 按你实际局域网情况增删；不需要的条目可以删掉
+LAN_ENTRIES = [
+    {"address": "10.0.0.0/8",     "description": "RFC1918 - 10/8"},
+    {"address": "172.16.0.0/12",  "description": "RFC1918 - 172.16/12"},
+    {"address": "192.168.0.0/16", "description": "RFC1918 - 192.168/16"},
+    # 如果你的局域网用了非标准网段，在这里追加，例如：
+    # {"address": "192.168.1.0/24",  "description": "LAN - Home"},
+    # {"address": "10.10.0.0/16",    "description": "LAN - Office VPN"},
+]
+
 
 def get_cn_cidrs():
     """从GeoIP2-CN 拉取聚合的 CN CIDR 列表"""
@@ -84,6 +95,10 @@ def update_split_tunnels(cidrs, domains):
     if len(routes) > MAX_RULES:
         print(f"⚠️  规则总数超出限制，已截断至 {MAX_RULES} 条")
         routes = routes[:MAX_RULES]
+
+    # ===== 追加固定局域网规则（放在截断之后，确保不会被截掉）=====
+    routes.extend(LAN_ENTRIES)
+    print(f"   已追加局域网规则：{len(LAN_ENTRIES)} 条 | 最终合计：{len(routes)} 条")
 
     if PROFILE_ID:
         url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/devices/policy/{PROFILE_ID}/{MODE}"
