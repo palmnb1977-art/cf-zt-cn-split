@@ -48,6 +48,11 @@ LAN_ENTRIES = [
     # {"address": "10.10.0.0/16",    "description": "LAN - Office VPN"},
 ]
 
+# ===== 固定注入的额外排除域名，每次同步都会包含 =====
+EXTRA_DOMAIN_ENTRIES = [
+    {"host": "*.m-team.cc", "description": "Exclude *.m-team.cc"},
+]
+
 
 def get_cn_cidrs():
     """从GeoIP2-CN 拉取聚合的 CN CIDR 列表"""
@@ -98,7 +103,9 @@ def update_split_tunnels(cidrs, domains):
 
     # ===== 追加固定局域网规则（放在截断之后，确保不会被截掉）=====
     routes.extend(LAN_ENTRIES)
-    print(f"   已追加局域网规则：{len(LAN_ENTRIES)} 条 | 最终合计：{len(routes)} 条")
+    # ===== 追加固定排除域名 =====
+    routes.extend(EXTRA_DOMAIN_ENTRIES)
+    print(f"   已追加局域网规则：{len(LAN_ENTRIES)} 条 | 额外域名：{len(EXTRA_DOMAIN_ENTRIES)} 条 | 最终合计：{len(routes)} 条")
 
     if PROFILE_ID:
         url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/devices/policy/{PROFILE_ID}/{MODE}"
