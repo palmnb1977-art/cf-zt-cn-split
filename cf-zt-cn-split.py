@@ -51,6 +51,7 @@ LAN_ENTRIES = [
 # ===== 固定注入的额外排除域名，每次同步都会包含 =====
 EXTRA_DOMAIN_ENTRIES = [
     {"host": "*.m-team.cc", "description": "Exclude *.m-team.cc"},
+    {"host": "tstrs.me", "description": "Exclude tstrs.me"},
 ]
 
 
