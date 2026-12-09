@@ -19,7 +19,7 @@ HEADERS = {
     "Content-Type": "application/json"
 }
 
-MAX_RULES       = 4000
+MAX_RULES       = 3900
 TARGET_DOMAIN_N = 0  # 期望域名条数，剩余配额给 IP
 
 # 合法域名正则：只保留标准域名格式，过滤脏数据
@@ -28,14 +28,14 @@ VALID_DOMAIN_RE = re.compile(r'^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)
 # 域名：Loyalsoldier 精选直连域名
 DOMAIN_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt"
 
-# IP：GeoIP2-CN
-IP_URL = "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt"
+# IP：metowolf/iplist 聚合数据源（约 1700 条，比 GeoIP2-CN 少很多）
+IP_URL = "https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt"
 
 # 备用 IP 数据源
 # IPdeny aggregated (~2200 条):
 #   https://www.ipdeny.com/ipblocks/data/aggregated/cn-aggregated.zone
-# metowolf/iplist (~1700 条):
-#   https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt
+# GeoIP2-CN (~3800 条，条目多、配置慢):
+#   https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt
 
 # ===== 固定注入的局域网网段，每次同步都会包含，防止被脚本整体覆盖 =====
 # 按你实际局域网情况增删；不需要的条目可以删掉
@@ -51,12 +51,11 @@ LAN_ENTRIES = [
 # ===== 固定注入的额外排除域名，每次同步都会包含 =====
 EXTRA_DOMAIN_ENTRIES = [
     {"host": "*.m-team.cc", "description": "Exclude *.m-team.cc"},
-    {"host": "tstrs.me", "description": "Exclude tstrs.me"},
 ]
 
 
 def get_cn_cidrs():
-    """从GeoIP2-CN 拉取聚合的 CN CIDR 列表"""
+    """从聚合数据源拉取 CN CIDR 列表"""
     r = requests.get(IP_URL, timeout=30)
     r.raise_for_status()
     cidrs = [line.strip() for line in r.text.splitlines() if line.strip() and not line.startswith('#')]
